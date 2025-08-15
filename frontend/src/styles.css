@@ -1,0 +1,19 @@
+/* Global reset & layout tweaks */
+html, body, #root {
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f5f7fa;
+}
+
+/* Ant Design layout spacing adjustments if needed */
+.ant-layout {
+  min-height: 100vh;
+}

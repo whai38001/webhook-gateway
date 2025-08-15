@@ -1,0 +1,63 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sw
+      POSTGRES_USER: sw
+      POSTGRES_PASSWORD: swpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      - ENV=development
+      - DEBUG=true
+      - DATABASE_URL=postgresql+psycopg2://sw:swpass@db:5432/sw
+      - REDIS_URL=redis://redis:6379/0
+      - WEBHOOK_SECRET=whsec_ZGV2ZGV2ZGV2ZGV2ZGV2Z2VuZXJhdGVk
+      - ENABLE_DEMO=true
+    volumes:
+      - backend_data:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+      - db
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel", "INFO"]
+    environment:
+      - ENV=development
+      - DEBUG=true
+      - DATABASE_URL=postgresql+psycopg2://sw:swpass@db:5432/sw
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - backend_data:/data
+    depends_on:
+      - redis
+      - db
+  redis:
+    image: redis:7-alpine
+    # No host port binding to avoid conflicts; internal network only
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0"]
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    environment:
+      - VITE_BACKEND_ORIGIN=http://localhost:8000
+volumes:
+  backend_data:
+  pg_data:

@@ -1,8 +1,26 @@
-# Mac files
+# dependencies
+node_modules/
+**/node_modules/
+dist/
+build/
+*.log
+pnpm-lock.yaml
+yarn.lock
+# env & secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+venv/
+.venv/
+# editor & os
 .DS_Store
-
-# PHP library
-libraries/composer.lock
-libraries/vendor/
-libraries/.php-cs-fixer.cache
-libraries/.phpunit.result.cache
+.idea/
+.vscode/
+# misc
+coverage/
